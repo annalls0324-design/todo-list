@@ -31,13 +31,6 @@ button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .wrap{max-width:760px;margin:0 auto;padding:clamp(16px,4vw,40px) max(4vw,14px) 120px}
-header.top{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center}
-.sheet{background:var(--acc);color:var(--accInk);border-radius:18px;width:104px;padding:10px 0 12px;text-align:center;box-shadow:0 10px 24px -12px var(--acc)}
-.sheet .m{font-size:13px;font-weight:700;opacity:.85}.sheet .d{font-size:52px;font-weight:800;line-height:1}.sheet .w{font-size:13px;font-weight:600}
-h1{font-size:clamp(26px,5vw,36px);line-height:1.05;margin:0 0 6px;text-wrap:balance}
-.sub{color:var(--mute);font-size:14px;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
-.bar{height:8px;background:var(--line);border-radius:9px;overflow:hidden;margin-top:10px}.bar i{display:block;height:100%;background:var(--ok);border-radius:9px;transition:width .4s}
-.nav{display:flex;gap:8px;margin:22px 0 10px;align-items:center;flex-wrap:wrap}
 .btn{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:15px}
 .btn.pri{background:var(--acc);color:var(--accInk);border-color:var(--acc)}
 .btn.ghost{background:transparent}
@@ -129,44 +122,110 @@ textarea.in{min-height:70px;resize:vertical}
 .alarm .foot{margin-top:0;justify-content:flex-start}
 @keyframes pop{from{transform:translate(-50%,-14px);opacity:0}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-@media(max-width:600px){header.top{grid-template-columns:auto minmax(0,1fr);gap:14px}.sheet{width:84px}.sheet .d{font-size:40px}
-.it{grid-template-columns:52px 40px minmax(0,1fr) 40px}.tm{font-size:15px}.ck,.more{width:40px}.day b{font-size:17px}.day{min-height:60px}.fab span{display:none}.fab{padding:0 20px}}
+@media(max-width:600px){.it{grid-template-columns:52px 40px minmax(0,1fr) 40px}.tm{font-size:15px}.ck,.more{width:40px}.day b{font-size:17px}.day{min-height:60px}.fab span{display:none}.fab{padding:0 20px}}
 body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 .fab{bottom:calc(22px + env(safe-area-inset-bottom))}.toast{bottom:calc(96px + env(safe-area-inset-bottom))}.alarm{top:calc(12px + env(safe-area-inset-top))}
 .ov{padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+
+/* pesan singkat */
+.toast{background:#232a3d;color:#fff;width:max-content}.toast button{color:#ffc83d;filter:none}
+/* ---------- tata letak: panel ringkasan + daftar ---------- */
+:root{--hero:light-dark(#2343d6,#2039b8);--sun:#ffc83d}
+.wrap{max-width:1240px;padding:16px 16px 120px}
+.hero{background:var(--hero);color:#fff;border-radius:26px;padding:20px 22px 22px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center}
+.date{display:flex;flex-direction:column;font-weight:700;font-size:15px;line-height:1.3}
+.date b{font-size:76px;font-weight:800;line-height:.98;letter-spacing:-.04em}
+.ring{position:relative;width:104px;height:104px;display:grid;place-items:center}
+.ring svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke:rgba(255,255,255,.22);stroke-width:11}
+.ring .v{stroke:var(--sun);stroke-linecap:round;stroke-dasharray:0 100;transition:stroke-dasharray .5s ease}
+.ring b{font-size:23px;font-weight:800}
+.hero h1{grid-column:1/-1;font-size:25px;line-height:1.15;margin:14px 0 0;text-wrap:balance}
+.hero .sub{grid-column:1/-1;font-size:15px;color:rgba(255,255,255,.86)}
+.next{grid-column:1/-1;background:var(--sun);color:#1b1a12;border-radius:16px;padding:11px 14px;margin-top:12px}
+.next[hidden]{display:none}
+.next small{display:block;font-size:13px;font-weight:600}.next b{display:block;font-size:16px;line-height:1.3;overflow-wrap:anywhere}
+.lab{font-size:14px;margin:20px 0 8px;color:var(--mute)}
+.cats{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px}
+.cats button{flex:none;min-height:44px}
+.tools{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:12px -16px 0;padding:2px 16px}
+.tools .btn{flex:none;background:transparent;font-size:14px;padding:0 14px}
+.sync{font-size:13px;color:var(--mute);margin-top:10px}
+.content{margin-top:20px}
+.nav{display:grid;grid-template-columns:36px minmax(0,1fr) 36px;gap:6px;align-items:stretch;margin:0}
+.nav .icon{width:36px;height:auto;border:0;background:transparent;font-size:26px;color:var(--mute)}
+.week{gap:5px}
+.day{border:0;border-radius:18px;min-height:78px}.day b{font-weight:800}
+.day.on{background:var(--hero);color:#fff}.day.on .dots i{background:rgba(255,255,255,.35)}.day.on .dots i.f{background:var(--sun)}
+.day.today:not(.on){box-shadow:inset 0 0 0 2px var(--acc)}
+.tabs button{border:0;background:var(--card);min-height:44px}.tabs button.on{background:var(--ink);color:var(--bg)}
+.row h2{font-size:22px;font-weight:800;letter-spacing:-.01em}.ra{display:flex;gap:8px}
+.btn.sm,select.mini{min-height:44px;font-size:14px;padding:0 12px}
+.part{display:flex;align-items:baseline;gap:8px;margin:22px 0 10px;font-size:16px;font-weight:800}
+.part small{font-size:13.5px;font-weight:600;color:var(--mute)}
+.part:first-child{margin-top:10px}
+.it{border:0;border-radius:18px;padding:10px 6px 12px 4px;grid-template-columns:66px 44px minmax(0,1fr) 44px}
+.it::before{top:12px;bottom:12px;width:4px;border-radius:0 4px 4px 0}
+.it.p-med::before{background:transparent}.it.p-low::before{background:var(--line)}
+.tm{font-size:18px}.tt{font-size:16.5px;line-height:1.35;padding-top:10px}
+.ck i{border-radius:50%;border-color:var(--c,var(--mute));width:28px;height:28px}
+.ck:active i{transform:scale(.85)}
+.it.done{background:transparent;box-shadow:inset 0 0 0 1px var(--line)}.it.done .tm{color:var(--mute)}.it.done .meta{display:none}
+.it.done .tt{font-weight:600}
+.it.imp{background:color-mix(in srgb,var(--hi) 11%,var(--card))}
+.it.imp.done{background:transparent}
+.tag.imp,.tag.late,.btn.danger{font-weight:700}.tag.imp,.tag.late,#s-imp:checked+label,#p-high:checked+label{color:light-dark(#fff,#2a0509)}
+.sec{font-size:16px;margin-top:10px}
+.empty{border:0;background:var(--card);padding:48px 20px}
+.fab{box-shadow:0 10px 24px -10px rgba(0,0,0,.5)}
+@media(max-width:600px){.it{grid-template-columns:56px 42px minmax(0,1fr) 40px}.tm{font-size:16px}.nav{grid-template-columns:26px minmax(0,1fr) 26px;gap:2px}.nav .icon{width:26px}.day{min-height:72px}.day span{font-size:13px}}
+@media(min-width:900px){
+.wrap{display:grid;grid-template-columns:330px minmax(0,1fr);gap:32px;padding:24px 28px 48px;align-items:start}
+.side{position:sticky;top:24px;max-height:calc(100vh - 40px);overflow-y:auto;scrollbar-width:none;border-radius:26px}
+.content{margin:0}
+.fab{position:static;width:100%;height:54px;justify-content:center;margin-top:12px;box-shadow:none}
+.cats{display:grid;grid-template-columns:1fr 1fr;margin:0;padding:0;overflow:visible}
+.cats button{border-radius:14px;white-space:normal;text-align:left;line-height:1.2;font-size:13.5px;padding:4px 10px}
+.cats button small{margin-left:auto}.cats button i{flex:none}
+.tools{flex-wrap:wrap;gap:6px;margin:12px 0 0;padding:0}.tools .btn{flex:1 1 auto;padding:0 8px;font-size:13.5px}
+.lab{margin:14px 0 8px}.sync{margin-top:8px;text-align:center}.hero{padding:16px 22px 18px}
+}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header class="top">
-    <div class="sheet" aria-hidden="true"><div class="m" id="sM"></div><div class="d" id="sD"></div><div class="w" id="sW"></div></div>
-    <div>
-      <h1 id="title">Agenda hari ini</h1>
-      <div class="sub"><span id="prog"></span><span id="sync">Memuat…</span></div>
-      <div class="bar"><i id="barI" style="width:0"></i></div>
-    </div>
+<aside class="side">
+  <header class="hero">
+    <div class="date" aria-hidden="true"><span id="sW"></span><b id="sD"></b><span id="sM"></span></div>
+    <div class="ring" role="img" id="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42"/><circle class="v" id="ringV" cx="50" cy="50" r="42" pathLength="100"/></svg><b id="pct"></b></div>
+    <h1 id="title">Agenda hari ini</h1>
+    <div class="sub" id="prog"></div>
+    <div class="next" id="next1" hidden><small id="nxL"></small><b id="nxT"></b></div>
   </header>
-
+  <button class="fab" id="fab"><b>+</b><span>Tugas baru</span></button>
+  <h2 class="lab">Jenis agenda</h2>
+  <div class="cats" id="cats" aria-label="Jenis agenda"></div>
+  <div class="tools">
+    <button class="btn" id="viewBtn">Daftar rutin</button>
+    <button class="btn" id="setBtn">Data &amp; pasang</button>
+    <button class="btn" id="notifBtn">Notifikasi</button>
+  </div>
+  <div class="sync" id="sync">Memuat…</div>
+</aside>
+<div class="content">
   <div class="nav">
     <button class="btn icon" id="prev" aria-label="Minggu sebelumnya">‹</button>
-    <button class="btn" id="todayBtn">Hari ini</button>
+    <div class="week" id="week"></div>
     <button class="btn icon" id="next" aria-label="Minggu berikutnya">›</button>
-    <span style="flex:1"></span>
-    <button class="btn ghost" id="viewBtn">Daftar rutin</button>
-    <button class="btn ghost" id="notifBtn">Aktifkan notifikasi</button>
-    <button class="btn ghost" id="setBtn">Data &amp; pasang</button>
   </div>
-  <div class="cats" id="cats" aria-label="Jenis agenda"></div>
-  <div class="week" id="week"></div>
-
   <div class="tabs" id="tabs"></div>
   <div class="row"><h2 id="listTitle"></h2>
-    <select class="mini" id="sort" aria-label="Urutkan"><option value="time">Urut: waktu</option><option value="pri">Urut: prioritas</option></select>
+    <div class="ra"><button class="btn sm" id="todayBtn">Hari ini</button>
+    <select class="mini" id="sort" aria-label="Urutkan"><option value="time">Urut: waktu</option><option value="pri">Urut: prioritas</option></select></div>
   </div>
   <main id="main"></main>
 </div>
-
-<button class="fab" id="fab"><b>+</b><span>Tugas baru</span></button>
+</div>
 
 <div class="ov" id="formOv" role="dialog" aria-modal="true" aria-labelledby="fTitle">
   <form class="panel" id="form" novalidate>
@@ -296,14 +355,16 @@ try{const raw=localStorage.getItem('agenda.v1');if(raw)S=normalize(JSON.parse(ra
 /* ---------- tampilan ---------- */
 function renderHead(){
   const d=parse(sel),today=ymd(new Date());
-  $('#sM').textContent=BULAN[d.getMonth()].slice(0,3).toUpperCase()+' '+d.getFullYear();
+  $('#sM').textContent=BULAN[d.getMonth()]+' '+d.getFullYear();
   $('#sD').textContent=d.getDate();$('#sW').textContent=HARI[d.getDay()];
   const diff=dayDiff(today,sel);
   $('#title').textContent=view==='routine'?'Daftar tugas rutin':diff===0?'Agenda hari ini':diff===1?'Agenda besok':diff===-1?'Agenda kemarin':'Agenda '+HARI[d.getDay()]+', '+d.getDate()+' '+BULAN[d.getMonth()];
   const items=S.tasks.filter(t=>vis(t)&&occurs(t,sel)),n=items.filter(t=>isDone(t,sel)).length;
   const lbl=catF==='all'?'':'Agenda '+CAT[catF].toLowerCase()+': ';
   $('#prog').textContent=lbl+(items.length?n+' dari '+items.length+' tugas selesai':'belum ada tugas');
-  $('#barI').style.width=(items.length?n/items.length*100:0)+'%';
+  const pc=items.length?Math.round(n/items.length*100):0;
+  $('#ringV').style.strokeDasharray=pc+' 100';$('#ringV').style.opacity=pc?1:0;$('#pct').textContent=pc+'%';
+  $('#ring').setAttribute('aria-label',pc+' persen selesai');
   const mon=addDays(d,-((d.getDay()+6)%7));
   $('#week').innerHTML=Array.from({length:7},(_,i)=>{
     const x=addDays(mon,i),k=ymd(x),its=S.tasks.filter(t=>vis(t)&&occurs(t,k)),dn=its.filter(t=>isDone(t,k)).length;
@@ -323,19 +384,37 @@ function renderTabs(){
 function itemHTML(t){
   const done=isDone(t,sel),now=new Date();
   const late=!done&&t.time&&sel===ymd(now)&&t.time<pad(now.getHours())+':'+pad(now.getMinutes());
-  const tags=['<span class="tag cat k-'+t.cat+'">'+esc(CAT[t.cat])+'</span>'];
-  if(t.imp){tags.push('<span class="tag imp">Penting &amp; mendesak</span>');const pd=dayDiff(t.start,sel);if(!done&&pd>0)tags.push('<span class="tag pend">Tertunda '+pd+' hari</span>')}
-  tags.push('<span class="tag '+t.pri+'">'+PRI[t.pri][0]+'</span>');
+  const tags=catF===t.cat?[]:['<span class="tag cat k-'+t.cat+'">'+esc(CAT[t.cat])+'</span>'];
+  if(t.imp){const pd=dayDiff(t.start,sel);if(!done&&pd>0)tags.push('<span class="tag pend">Tertunda '+pd+' hari</span>')}
+  if(t.pri!=='med'&&!t.imp)tags.push('<span class="tag '+t.pri+'">Prioritas '+PRI[t.pri][0].toLowerCase()+'</span>');
   if(t.rec!=='none')tags.push('<span class="tag">'+IC.rep+REC[t.rec]+'</span>');
   if(t.rem>=0&&t.time)tags.push('<span class="tag">'+IC.bell+REM[String(t.rem)]+'</span>');
-  if(late)tags.push('<span class="tag late">Terlambat</span>');
-  return '<li class="it p-'+t.pri+(t.imp?' imp':'')+(done?' done':'')+'" data-id="'+esc(t.id)+'">'+
+  if(late&&!(t.imp&&dayDiff(t.start,sel)>0))tags.push('<span class="tag late">Terlambat</span>');
+  return '<li class="it k-'+t.cat+' p-'+t.pri+(t.imp?' imp':'')+(done?' done':'')+'" data-id="'+esc(t.id)+'">'+
     '<span class="tm'+(t.time?'':' none')+'">'+(t.time?esc(t.time):'Bebas')+'</span>'+
     '<button class="ck" data-act="toggle" aria-pressed="'+done+'" aria-label="Tandai selesai: '+esc(t.title)+'"><i>'+IC.chk+'</i></button>'+
     '<div><div class="tt">'+esc(t.title)+'</div>'+(t.note?'<div class="nt">'+esc(t.note)+'</div>':'')+'<div class="meta">'+tags.join('')+'</div></div>'+
     '<button class="more" data-act="menu" aria-label="Pilihan untuk '+esc(t.title)+'">⋯</button></li>';
 }
+const PARTS=[['Dini hari','05:00'],['Pagi','11:00'],['Siang','15:00'],['Sore','18:00'],['Malam','24:00']];
+const partOf=t=>t.time?PARTS.find(p=>t.time<p[1])[0]:'Kapan saja';
+function groupsHTML(list){
+  if(sortBy!=='time')return '<ul class="list">'+list.map(itemHTML).join('')+'</ul>';
+  const g=new Map();for(const t of list){const k=partOf(t);if(!g.has(k))g.set(k,[]);g.get(k).push(t)}
+  return [...g].map(([k,ts])=>{const n=ts.filter(t=>isDone(t,sel)).length;
+    return '<h3 class="part">'+k+' <small>'+(n===ts.length?'selesai semua':n+' dari '+ts.length+' selesai')+'</small></h3><ul class="list">'+ts.map(itemHTML).join('')+'</ul>'}).join('');
+}
+// Kotak kuning: tugas berikutnya hari ini, atau kabar kalau semuanya selesai.
+function renderNext(){
+  const now=new Date(),td=ymd(now),hm=pad(now.getHours())+':'+pad(now.getMinutes());
+  const its=S.tasks.filter(t=>vis(t)&&occurs(t,td)),left=its.filter(t=>!isDone(t,td));
+  const nx=left.filter(t=>t.time>=hm).sort((a,b)=>a.time.localeCompare(b.time))[0];
+  const show=sel===td&&view==='day'&&its.length>0;$('#next1').hidden=!show;if(!show)return;
+  $('#nxL').textContent=nx?'Berikutnya pukul '+nx.time:left.length?'Masih tersisa':'Hebat';
+  $('#nxT').textContent=nx?nx.title:left.length?left.length+' tugas belum dicentang':'Semua tugas hari ini selesai';
+}
 function renderMain(){
+  renderNext();
   $('#sort').style.display=view==='day'?'':'none';
   if(view==='routine'){
     $('#listTitle').textContent=S.tasks.length+' tugas tersimpan';
@@ -357,7 +436,7 @@ function renderMain(){
   }
   const imp=items.filter(t=>t.imp),rest=items.filter(t=>!t.imp);
   $('#main').innerHTML=(imp.length?'<div class="sec">Penting &amp; mendesak · '+imp.filter(t=>!isDone(t,sel)).length+' belum selesai</div><div class="nt" style="margin:-4px 0 10px">Tetap terbawa ke hari berikutnya sampai dicentang selesai.</div><ul class="list">'+imp.map(itemHTML).join('')+'</ul>':'')+
-    (rest.length?(imp.length?'<div class="sec n">Tugas lainnya</div>':'')+'<ul class="list">'+rest.map(itemHTML).join('')+'</ul>':'');
+    (rest.length?groupsHTML(rest):'');
 }
 function render(){renderHead();renderCats();renderTabs();renderMain()}
 
