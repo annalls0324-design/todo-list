@@ -204,6 +204,8 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-i
 <div class="ov" id="setOv" role="dialog" aria-modal="true" aria-labelledby="setT"><div class="panel menu">
   <h2 id="setT">Data &amp; pasang aplikasi</h2>
   <div class="nt">Tugas disimpan di perangkat ini saja. Buat cadangan secara berkala, atau pakai cadangan untuk pindah ke perangkat lain.</div>
+  <button class="btn" id="calBtn">Kirim semua ke Kalender</button>
+  <div class="hint">Alarm Kalender tetap berbunyi saat aplikasi ini tertutup. Perubahan tugas di sini tidak otomatis mengubah Kalender.</div>
   <button class="btn" id="expBtn">Simpan cadangan</button>
   <button class="btn" id="impBtn">Pulihkan dari cadangan</button>
   <input type="file" id="impFile" accept=".json,application/json" hidden>
@@ -408,7 +410,7 @@ function openMenu(t){
   const rec=t.rec!=='none',inDay=view==='day';
   const b=(act,l,cls)=>'<button class="btn '+(cls||'')+'" data-m="'+act+'">'+l+'</button>';
   $('#menuP').innerHTML='<h2>'+esc(t.title)+'</h2><div class="nt">Agenda '+CAT[t.cat].toLowerCase()+' · '+esc(schedText(t))+(t.time?' · '+esc(t.time):'')+'</div>'+
-    b('edit','Ubah tugas')+b('dup','Duplikat tugas')+
+    b('edit','Ubah tugas')+b('cal','Kirim ke Kalender')+b('dup','Duplikat tugas')+
     (rec&&inDay?b('skip','Lewati hanya hari ini')+b('stop','Hentikan mulai hari ini','danger'):'')+
     b('del',rec?'Hapus semua jadwal tugas ini':'Hapus tugas','danger')+b('x','Batal','ghost');
   $('#menuP').dataset.id=t.id;$('#menuOv').classList.add('on');
@@ -419,6 +421,7 @@ $('#menuP').addEventListener('click',e=>{
   if(!t||m.dataset.m==='x')return;
   const a=m.dataset.m;
   if(a==='edit')return openForm(t);
+  if(a==='cal')return sendCal([t]);
   snap();
   if(a==='dup'){S.tasks.push(Object.assign(clone(t),{id:uid(),title:t.title+' (salinan)',created:Date.now(),end:'',doneOn:''}));toast('Tugas diduplikat')}
   if(a==='skip'){S.skip[t.id+'|'+sel]=true;toast('Dilewati untuk hari ini')}
@@ -532,15 +535,61 @@ window.addEventListener('focus',()=>{if(rollDay())render()});
 /* ---------- cadangan ---------- */
 $('#setBtn').onclick=()=>$('#setOv').classList.add('on');
 $('#setClose').onclick=()=>closeOv('#setOv');
-$('#expBtn').onclick=async()=>{
-  const name='cadangan-todo-'+ymd(new Date())+'.json',text=JSON.stringify(S,null,1);
-  const file=new File([text],name,{type:'application/json'});
+async function giveFile(text,name,type){
+  const file=new File([text],name,{type});
   if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[file]})){
     try{await navigator.share({files:[file]});return}catch(e){if(e.name==='AbortError')return}
   }
   const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href),10000);
-};
+}
+$('#expBtn').onclick=()=>giveFile(JSON.stringify(S,null,1),'cadangan-todo-'+ymd(new Date())+'.json','application/json');
+
+/* ---------- kalender (.ics) ---------- */
+const icsText=s=>String(s).replace(/\\/g,'\\\\').replace(/\r?\n/g,'\\n').replace(/[,;]/g,'\\$&');
+// Baris .ics maksimal 75 byte; jangan memotong di tengah karakter.
+function icsFold(l){
+  const enc=new TextEncoder();let out='',n=0;
+  for(const c of l){const w=enc.encode(c).length;if(n+w>74){out+='\r\n ';n=1}out+=c;n+=w}
+  return out;
+}
+// Tanggal pertama yang belum selesai, mulai hari ini. null = tidak ada lagi.
+function calStart(t){
+  const now=new Date(),today=ymd(now);
+  if(t.imp){
+    if(t.doneOn)return null;
+    if(t.start>today)return t.start;
+    return t.time&&t.time<=pad(now.getHours())+':'+pad(now.getMinutes())?ymd(addDays(now,1)):today;
+  }
+  let d=parse(t.start>today?t.start:today);
+  for(let i=0;i<400;i++,d=addDays(d,1)){const k=ymd(d);if(occurs(t,k)&&!isDone(t,k))return k}
+  return null;
+}
+function icsEvent(t){
+  const k=calStart(t);if(!k)return null;
+  const D=s=>s.replace(/-/g,''),tm=t.time.replace(':','')+'00',dt=x=>t.time?':'+D(x)+'T'+tm:';VALUE=DATE:'+D(x);
+  const L=['BEGIN:VEVENT','UID:'+t.id+'@todo-list','DTSTAMP:'+new Date().toISOString().replace(/[-:]|\.\d+/g,''),'DTSTART'+dt(k),t.time?'DURATION:PT15M':'DURATION:P1D','SUMMARY:'+icsText(t.title)];
+  if(t.note)L.push('DESCRIPTION:'+icsText(t.note));
+  L.push('CATEGORIES:'+icsText(CAT[t.cat]));
+  if(!t.imp&&t.rec!=='none'){
+    const dom=parse(t.start).getDate(),days=[];for(let i=28;i<=dom;i++)days.push(i);
+    const R={daily:'FREQ=DAILY',weekdays:'FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR',weekly:'FREQ=WEEKLY',biweekly:'FREQ=WEEKLY;INTERVAL=2',
+      monthly:'FREQ=MONTHLY;BYMONTHDAY='+(dom>28?days.join(',')+';BYSETPOS=-1':dom)}[t.rec];
+    L.push('RRULE:'+R+(t.end?';UNTIL='+D(t.end)+(t.time?'T235959':''):''));
+    const ex=new Set();for(const o of [S.skip,S.done])for(const key in o){const [id,d]=key.split('|');if(id===t.id&&d>k)ex.add(d)}
+    for(const d of [...ex].sort())L.push('EXDATE'+dt(d));
+  }
+  if(t.time&&t.rem>=0)L.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsText(t.title),'TRIGGER:'+(t.rem?'-':'')+'PT'+t.rem+'M','END:VALARM');
+  L.push('END:VEVENT');return L;
+}
+const icsFile=list=>['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//To Do List//ID','CALSCALE:GREGORIAN',...list.flat(),'END:VCALENDAR'].map(icsFold).join('\r\n')+'\r\n';
+function sendCal(tasks){
+  const ev=tasks.map(icsEvent).filter(Boolean);
+  if(!ev.length){toast('Tidak ada jadwal mendatang untuk dikirim',true);return}
+  toast(ev.length+' jadwal disiapkan untuk Kalender',true);
+  return giveFile(icsFile(ev),'todo-kalender.ics','text/calendar');
+}
+$('#calBtn').onclick=()=>sendCal(S.tasks);
 $('#impBtn').onclick=()=>$('#impFile').click();
 $('#impFile').onchange=async e=>{
   const f=e.target.files[0];e.target.value='';if(!f)return;
