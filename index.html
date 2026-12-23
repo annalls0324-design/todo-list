@@ -127,6 +127,11 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-i
 .fab{bottom:calc(22px + env(safe-area-inset-bottom))}.toast{bottom:calc(96px + env(safe-area-inset-bottom))}.alarm{top:calc(12px + env(safe-area-inset-top))}
 .ov{padding-bottom:calc(12px + env(safe-area-inset-bottom))}
 
+/* tugas selesai yang dilipat */
+.donebar{width:100%;min-height:54px;margin:22px 0 10px;border:0;border-radius:18px;background:var(--card);display:flex;align-items:center;gap:10px;padding:0 16px;font-weight:800;font-size:16px;text-align:left}
+.donebar i{width:26px;height:26px;border-radius:50%;background:var(--ok);display:grid;place-items:center}.donebar svg{width:15px;height:15px;stroke:#fff}
+.donebar small{font-size:14px;font-weight:600;color:var(--mute)}.donebar span{margin-left:auto;font-size:14px;font-weight:700;color:var(--acc)}
+.cats .more-c{color:var(--mute);background:transparent}
 /* pesan singkat */
 .toast{background:#232a3d;color:#fff;width:max-content}.toast button{color:#ffc83d;filter:none}
 /* ---------- tata letak: panel ringkasan + daftar ---------- */
@@ -297,7 +302,7 @@ bell:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2
 chk:'<svg viewBox="0 0 24 24" fill="none" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>'};
 
 let S={tasks:[],done:{},skip:{}};
-let catF='all',showAllCats=true;try{const c=localStorage.getItem('agenda.cat');if(CAT[c])catF=c}catch(e){}
+let catF='all',showAllCats=false,doneOpen=false;try{const c=localStorage.getItem('agenda.cat');if(CAT[c])catF=c;doneOpen=localStorage.getItem('agenda.doneOpen')==='1'}catch(e){}
 const vis=t=>catF==='all'||t.cat===catF;
 let sel=ymd(new Date()),filter='all',view='day',sortBy='time',editId=null,undoSnap=null;
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
@@ -375,7 +380,7 @@ function renderHead(){
 }
 function renderCats(){
   const cnt=c=>S.tasks.filter(t=>(c==='all'||t.cat===c)&&occurs(t,sel)).length;
-  $('#cats').innerHTML=[['all','Semua'],...Object.entries(CAT)].map(([k,l])=>{const n=cnt(k);return (showAllCats||k==='all'||n||catF===k||S.tasks.some(t=>t.cat===k))?'<button data-c="'+k+'" class="k-'+k+(catF===k?' on':'')+'" aria-pressed="'+(catF===k)+'">'+(k==='all'?'':'<i></i>')+l+' <small>'+n+'</small></button>':''}).join('')+(!showAllCats&&Object.keys(CAT).some(k=>!S.tasks.some(t=>t.cat===k))?'<button data-act="allcats" class="k-all" style="color:var(--mute)">+ kategori lain</button>':'');
+  $('#cats').innerHTML=[['all','Semua'],...Object.entries(CAT)].map(([k,l])=>{const n=cnt(k);return (showAllCats||k==='all'||n||catF===k||S.tasks.some(t=>t.cat===k))?'<button data-c="'+k+'" class="k-'+k+(catF===k?' on':'')+'" aria-pressed="'+(catF===k)+'">'+(k==='all'?'':'<i></i>')+l+' <small>'+n+'</small></button>':''}).join('')+(Object.keys(CAT).some(k=>!S.tasks.some(t=>t.cat===k))?'<button data-act="allcats" class="more-c">'+(showAllCats?'Sembunyikan yang kosong':'+ Kategori lain')+'</button>':'');
 }
 function renderTabs(){
   const opts=[['all','Semua'],['imp','Penting & mendesak'],['daily','Harian'],['weekdays','Hari kerja'],['weekly','Mingguan'],['biweekly','2 Mingguan'],['monthly','Bulanan'],['none','Sekali']];
@@ -401,8 +406,7 @@ const partOf=t=>t.time?PARTS.find(p=>t.time<p[1])[0]:'Kapan saja';
 function groupsHTML(list){
   if(sortBy!=='time')return '<ul class="list">'+list.map(itemHTML).join('')+'</ul>';
   const g=new Map();for(const t of list){const k=partOf(t);if(!g.has(k))g.set(k,[]);g.get(k).push(t)}
-  return [...g].map(([k,ts])=>{const n=ts.filter(t=>isDone(t,sel)).length;
-    return '<h3 class="part">'+k+' <small>'+(n===ts.length?'selesai semua':n+' dari '+ts.length+' selesai')+'</small></h3><ul class="list">'+ts.map(itemHTML).join('')+'</ul>'}).join('');
+  return [...g].map(([k,ts])=>{return '<h3 class="part">'+k+' <small>'+ts.length+' tugas'+'</small></h3><ul class="list">'+ts.map(itemHTML).join('')+'</ul>'}).join('');
 }
 // Kotak kuning: tugas berikutnya hari ini, atau kabar kalau semuanya selesai.
 function renderNext(){
@@ -434,9 +438,12 @@ function renderMain(){
     $('#main').innerHTML='<div class="empty"><b>'+(S.tasks.length?'Tidak ada '+(catF==='all'?'tugas':'agenda '+CAT[catF].toLowerCase())+' di hari ini':'Mulai agenda Anda')+'</b>'+(S.tasks.length?'Tambahkan tugas baru, atau ganti filter di atas.':'Tugas yang diulang akan otomatis muncul setiap hari, hari kerja, minggu, 2 minggu, atau bulan — tidak perlu dibuat ulang.')+'<br><button class="btn pri" data-act="new">+ Tugas baru</button>'+(S.tasks.length?'':'<button class="btn" data-act="sample">Isi dengan contoh</button>')+'</div>';
     return;
   }
-  const imp=items.filter(t=>t.imp),rest=items.filter(t=>!t.imp);
+  const left=items.filter(t=>!isDone(t,sel)),fin=items.filter(t=>isDone(t,sel));
+  const imp=left.filter(t=>t.imp),rest=left.filter(t=>!t.imp);
   $('#main').innerHTML=(imp.length?'<div class="sec">Penting &amp; mendesak · '+imp.filter(t=>!isDone(t,sel)).length+' belum selesai</div><div class="nt" style="margin:-4px 0 10px">Tetap terbawa ke hari berikutnya sampai dicentang selesai.</div><ul class="list">'+imp.map(itemHTML).join('')+'</ul>':'')+
-    (rest.length?groupsHTML(rest):'');
+    (rest.length?groupsHTML(rest):'')+
+    (left.length?'':'<div class="empty"><b>Semua selesai</b>Tidak ada lagi tugas yang tersisa di daftar ini.</div>')+
+    (fin.length?'<button class="donebar" data-act="donelist" aria-expanded="'+doneOpen+'"><i>'+IC.chk+'</i>Selesai <small>'+fin.length+' tugas</small><span>'+(doneOpen?'Sembunyikan':'Tampilkan')+'</span></button>'+(doneOpen?'<ul class="list">'+fin.map(itemHTML).join('')+'</ul>':''):'');
 }
 function render(){renderHead();renderCats();renderTabs();renderMain()}
 
@@ -521,7 +528,8 @@ $('#toastU').onclick=()=>{if(undoSnap){S=undoSnap;undoSnap=null;save();render()}
 /* ---------- interaksi ---------- */
 document.addEventListener('click',e=>{
   const d=e.target.closest('[data-d]');if(d){sel=d.dataset.d;if(view!=='day')view='day';render();return}
-  if(e.target.closest('[data-act=allcats]')){showAllCats=true;renderCats();return}
+  if(e.target.closest('[data-act=allcats]')){showAllCats=!showAllCats;renderCats();return}
+  if(e.target.closest('[data-act=donelist]')){doneOpen=!doneOpen;try{localStorage.setItem('agenda.doneOpen',doneOpen?'1':'0')}catch(x){}renderMain();return}
   const c=e.target.closest('[data-c]');if(c){catF=c.dataset.c;try{localStorage.setItem('agenda.cat',catF)}catch(x){}render();return}
   const f=e.target.closest('[data-f]');if(f){filter=f.dataset.f;render();return}
   const a=e.target.closest('[data-act]');if(!a)return;
